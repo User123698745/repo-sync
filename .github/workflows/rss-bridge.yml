@@ -14,6 +14,8 @@ jobs:
       upstream-name: RSS-Bridge/rss-bridge
       upstream-branch: master
       token: ${{ secrets.PAT }}
+      ntfy-url: ${{ secrets.NTFY_URL }}
+      ntfy-token: ${{ secrets.NTFY_PAT }}
 
   fork-master:
     uses: ./.github/workflows/_sync.yml
@@ -23,3 +25,5 @@ jobs:
       upstream-name: RSS-Bridge/rss-bridge
       upstream-branch: master
       token: ${{ secrets.PAT }}
+      ntfy-url: ${{ secrets.NTFY_URL }}
+      ntfy-token: ${{ secrets.NTFY_PAT }}
