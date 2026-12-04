@@ -13,11 +13,23 @@ on:
         required: true
       token:
         required: true
+      ntfy-url:
+        required: false
+      ntfy-token:
+        required: false
+      ntfy-topic:
+        required: false
+      ntfy-details:
+        required: false
+      ntfy-tags:
+        required: false
 
 jobs:
   sync:
     name: sync fork
     runs-on: ubuntu-latest
+    env:
+      WITH_NTFY: ${{ secrets.ntfy-url != '' && secrets.ntfy-token != '' }}
     steps:
       - name: checkout fork
         uses: actions/checkout@v7
@@ -26,6 +38,7 @@ jobs:
           ref: ${{ secrets.fork-branch }}
           token: ${{ secrets.token }}
       - name: sync with upstream
+        id: sync
         uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.3
         with:
           upstream_sync_repo: ${{ secrets.upstream-name }}
@@ -33,3 +46,12 @@ jobs:
           target_sync_branch: ${{ secrets.fork-branch }}
           git_config_pull_rebase: true
           target_branch_push_args: --force-with-lease
+      - name: send ntfy notification
+        if: steps.sync.outputs.has_new_commits == 'true' && env.WITH_NTFY == 'true'
+        uses: niniyas/ntfy-action@v1.0.6
+        with:
+          url: ${{ secrets.ntfy-url }}
+          headers: '{"authorization": "Bearer ${{ secrets.ntfy-token }}"}'
+          topic: ${{ secrets.ntfy-topic || 'repo-sync' }}
+          details: ${{ secrets.ntfy-details || format('{0}/{1} synced with {2}/{3}', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
+          tags: ${{ secrets.ntfy-tags || '' }}
