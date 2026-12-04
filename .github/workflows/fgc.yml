@@ -14,3 +14,8 @@ jobs:
       upstream-name: ${{ secrets.FGC_UPSTREAM }}
       upstream-branch: master
       token: ${{ secrets.PAT }}
+      ntfy-url: ${{ secrets.NTFY_URL }}
+      ntfy-token: ${{ secrets.NTFY_PAT }}
+      ntfy-topic: ${{ secrets.FGC_NTFY_TOPIC }}
+      ntfy-details: ${{ secrets.FGC_NTFY_DETAILS }}
+      ntfy-tags: ${{ secrets.FGC_NTFY_TAGS }}
