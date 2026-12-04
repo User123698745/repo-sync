@@ -53,5 +53,5 @@ jobs:
           url: ${{ secrets.ntfy-url }}
           headers: '{"authorization": "Bearer ${{ secrets.ntfy-token }}"}'
           topic: ${{ secrets.ntfy-topic || 'repo-sync' }}
-          details: ${{ secrets.ntfy-details || format('{0}/{1} synced with {2}/{3}', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
+          details: ${{ secrets.ntfy-details || format('{0}@{1} synced with {2}@{3}', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
           tags: ${{ secrets.ntfy-tags || '' }}
