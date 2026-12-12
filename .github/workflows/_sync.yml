@@ -47,7 +47,16 @@ jobs:
           upstream_sync_branch: ${{ secrets.upstream-branch }}
           target_sync_branch: ${{ secrets.fork-branch }}
           git_config_pull_rebase: true
-          target_branch_push_args: --force-with-lease
+      - name: get commit message
+        id: commit
+        if: steps.sync.outputs.has_new_commits == 'true' && env.WITH_NTFY == 'true'
+        run: |
+          delimiter="EOF_$(openssl rand -hex 8)"
+          {
+            echo "message<<${delimiter}"
+            git log -1 --pretty=%B
+            echo "${delimiter}"
+          } >> "$GITHUB_OUTPUT"
       - name: send ntfy notification
         if: steps.sync.outputs.has_new_commits == 'true' && env.WITH_NTFY == 'true'
         env:
@@ -55,13 +64,13 @@ jobs:
           NTFY_TOKEN: ${{ secrets.ntfy-token }}
           NTFY_TOPIC: ${{ secrets.ntfy-topic || 'repo-sync' }}
           NTFY_TAGS: ${{ secrets.ntfy-tags || 'arrows_clockwise' }}
-          NTFY_TITLE: ${{ secrets.ntfy-title || 'Repo synced' }}
-          NTFY_DETAILS: ${{ secrets.ntfy-details || format('{0}@**{1}**\n\nsynced with\n\n{2}@**{3}**', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
+          NTFY_TITLE: ${{ secrets.ntfy-title || format('{0}@{1} synced with {2}@{3}', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
+          NTFY_DETAILS: ${{ secrets.ntfy-details || steps.commit.outputs.message }}
         run: |
           curl --fail --silent --show-error \
             -H "Authorization: Bearer ${NTFY_TOKEN}" \
             -H "Markdown: yes" \
-            -H "Tags: ${NTFY_TAGS}" \
             -H "Title: ${NTFY_TITLE}" \
+            -H "Tags: ${NTFY_TAGS}" \
             -d "${NTFY_DETAILS//\\n/$'\n'}" \
             "${NTFY_URL%/}/${NTFY_TOPIC}"
