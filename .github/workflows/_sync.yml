@@ -48,10 +48,18 @@ jobs:
           target_branch_push_args: --force-with-lease
       - name: send ntfy notification
         if: steps.sync.outputs.has_new_commits == 'true' && env.WITH_NTFY == 'true'
-        uses: niniyas/ntfy-action@v1.0.6
-        with:
-          url: ${{ secrets.ntfy-url }}
-          headers: '{"authorization": "Bearer ${{ secrets.ntfy-token }}"}'
-          topic: ${{ secrets.ntfy-topic || 'repo-sync' }}
-          details: ${{ secrets.ntfy-details || format('{0}@{1} synced with {2}@{3}', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
-          tags: ${{ secrets.ntfy-tags || '' }}
+        env:
+          NTFY_URL: ${{ secrets.ntfy-url }}
+          NTFY_TOKEN: ${{ secrets.ntfy-token }}
+          NTFY_TOPIC: ${{ secrets.ntfy-topic || 'repo-sync' }}
+          NTFY_TAGS: ${{ secrets.ntfy-tags || 'arrows_clockwise' }}
+          NTFY_TITLE: ${{ secrets.ntfy-title || 'Repo synced' }}
+          NTFY_DETAILS: ${{ secrets.ntfy-details || format('{0}@**{1}**\n\nsynced with\n\n{2}@**{3}**', secrets.fork-name, secrets.fork-branch, secrets.upstream-name, secrets.upstream-branch) }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${NTFY_TOKEN}" \
+            -H "Markdown: yes" \
+            -H "Tags: ${NTFY_TAGS}" \
+            -H "Title: ${NTFY_TITLE}" \
+            -d "${NTFY_DETAILS//\\n/$'\n'}" \
+            "${NTFY_URL%/}/${NTFY_TOPIC}"
