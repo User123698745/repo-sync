@@ -19,6 +19,8 @@ on:
         required: false
       ntfy-topic:
         required: false
+      ntfy-title:
+        required: false
       ntfy-details:
         required: false
       ntfy-tags:
