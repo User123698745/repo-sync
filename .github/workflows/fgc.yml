@@ -17,5 +17,5 @@ jobs:
       ntfy-url: ${{ secrets.NTFY_URL }}
       ntfy-token: ${{ secrets.NTFY_PAT }}
       ntfy-topic: ${{ secrets.FGC_NTFY_TOPIC }}
-      ntfy-details: ${{ secrets.FGC_NTFY_DETAILS }}
+      ntfy-title: ${{ secrets.FGC_NTFY_TITLE }}
       ntfy-tags: ${{ secrets.FGC_NTFY_TAGS }}
