@@ -46,6 +46,7 @@ jobs:
           upstream_sync_repo: ${{ secrets.upstream-name }}
           upstream_sync_branch: ${{ secrets.upstream-branch }}
           target_sync_branch: ${{ secrets.fork-branch }}
+          target_branch_push_args: --force-with-lease
           git_config_pull_rebase: true
       - name: get commit message
         id: commit
